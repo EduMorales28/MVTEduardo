@@ -1,17 +1,25 @@
+from datetime import date
 from django.shortcuts import render
-from .models import *
-from django.http import HttpResponse
+from .models import Familiar
 
-# Create your views here.
 
 def familiar(request):
-    juan = Familiar(nombre = "Juan", apellido = "Perez", edad = 22, fechaNacimiento = 10/12/2000)
-    romina = Familiar(nombre = "Romina", apellido = "Martinez", edad = 40, fechaNacimiento = 10/12/1982)
-    martin = Familiar(nombre = "Martin", apellido = "Pereira", edad = 20, fechaNacimiento = 10/12/2022)
-    
-    juan.save()
-    romina.save()
-    martin.save()
+    familia_defecto = [
+        {"nombre": "Juan", "apellido": "Perez", "edad": 22, "fecha": date(2000, 12, 10)},
+        {"nombre": "Romina", "apellido": "Martinez", "edad": 40, "fecha": date(1982, 12, 10)},
+        {"nombre": "Martin", "apellido": "Pereira", "edad": 20, "fecha": date(2002, 12, 10)},
+    ]
 
-    cadena = f"Familiares guardados"
-    return HttpResponse(cadena)
+    for familiar_data in familia_defecto:
+        Familiar.objects.update_or_create(
+            nombre=familiar_data["nombre"],
+            apellido=familiar_data["apellido"],
+            defaults={
+                "edad": familiar_data["edad"],
+                "fechaNacimiento": familiar_data["fecha"],
+            },
+        )
+
+    familiares = Familiar.objects.all().order_by("apellido", "nombre")
+
+    return render(request, "template.html", {"familiares": familiares})
